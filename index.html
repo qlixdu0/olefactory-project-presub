@@ -1,0 +1,1002 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From Scent to Signal to Space — Begin Cycle 02:16</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<style>
+:root{--ink:#161616;--paper:#f6f4f0;--rose:#c21879;--line:rgba(22,22,22,.14);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:#1b1e25;color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.panel{position:fixed;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#top{top:12px;left:12px;right:12px;padding:10px 14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#top b{letter-spacing:.04em}#time{font-size:22px;color:var(--rose)}
+#phase small{display:block;color:#555}
+.bars{display:flex;gap:10px;margin-left:auto}.bar{width:78px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.bar i{display:block;height:4px;background:var(--line);margin-top:3px}.bar i u{display:block;height:100%;width:0;background:var(--ink)}
+#bot{left:12px;right:12px;bottom:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--paper)}button.pri{background:var(--rose);border-color:var(--rose);color:#fff}button:disabled{opacity:.4;cursor:default}
+#scrub{flex:1;min-width:160px;accent-color:var(--rose)}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(27,30,37,.72);backdrop-filter:blur(6px);z-index:20}
+#intro .card{background:var(--paper);max-width:560px;margin:16px;padding:34px;border-top:6px solid var(--rose)}
+#intro h1{margin:6px 0 10px;font-size:30px;line-height:1.1;letter-spacing:-.01em}#intro p{margin:0 0 18px;color:#333}
+#intro .row{display:flex;gap:10px;flex-wrap:wrap}.k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose)}
+#atlas{top:76px;right:12px;bottom:76px;width:min(400px,92vw);overflow:auto;padding:18px;transform:translateX(110%);transition:transform .25s;z-index:10}
+#atlas.open{transform:none}#atlas h2{font-size:15px;margin:18px 0 4px;border-bottom:1px solid var(--line);padding-bottom:4px}#atlas h2 em{font:normal 11px ui-monospace,monospace;color:var(--rose);float:right}
+#atlas p,#atlas li{font-size:12.5px;margin:4px 0}table{border-collapse:collapse;width:100%;font-size:11.5px}td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+#cam{position:fixed;right:12px;bottom:84px;width:200px;height:150px;display:none;border:1px solid var(--paper);z-index:5}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);object-fit:cover}
+#flash{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:#fff;font:600 13px ui-monospace,monospace;letter-spacing:.2em;opacity:0;transition:opacity .4s;text-shadow:0 0 12px #000}
+#err{position:fixed;top:0;left:0;right:0;background:#b00020;color:#fff;padding:8px 12px;font:12px ui-monospace,monospace;display:none;z-index:99;white-space:pre-wrap}
+#hint{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);color:#f6f4f0;font-size:11px;letter-spacing:.1em;opacity:.8;text-align:center;pointer-events:none}
+#par{display:none;left:12px;bottom:84px;width:250px;padding:12px 14px;z-index:6}#par.open{display:block}#par label{display:block;font:10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;margin-top:8px}#par input{width:100%;accent-color:var(--rose)}#par small{color:#555;font-size:11px;display:block;margin-top:6px}#par output{float:right;color:var(--rose)}
+</style></head><body>
+<div id="err"></div>
+<canvas id="c"></canvas>
+<div id="cam"><video playsinline muted></video><canvas></canvas></div>
+<div id="flash">INHALE</div>
+<div id="top" class="panel"><div><b>SCENT → SIGNAL → SPACE</b><div class="mono" style="font-size:10px;color:#555">1:70 · Rose 5 · Tangerine 3 · Lavender 2</div></div>
+<div id="time" class="mono">00:00.0</div><div id="phase"><span id="pname">—</span><small id="pspace"></small></div>
+<div class="bars mono"><div class="bar">Att<i><u id="b0"></u></i></div><div class="bar">Med<i><u id="b1"></u></i></div><div class="bar">Calm<i><u id="b2"></u></i></div><div class="bar">Aro<i><u id="b3"></u></i></div></div></div>
+<div id="hint" class="mono">DRAG TO ORBIT · SCROLL TO ZOOM · SPACE = INHALE</div>
+<div id="bot" class="panel">
+<button id="play">Pause</button><input id="scrub" type="range" min="0" max="136" step="0.1" value="0"><span id="eeg" class="mono" style="font-size:11px;min-width:88px"></span>
+<button id="camOn">Start Camera</button><button id="camOff" disabled>Stop Camera</button><button id="reset">Reset Position</button><button id="vr">Enter VR</button><button id="viewBtn">Walk</button><button id="parBtn">Bio</button><button id="atlasBtn">Atlas</button></div>
+<div id="par" class="panel"><div class="k">Biomimetic parameters</div>
+<label>Divergence angle <output id="oa">137.508°</output></label><input id="pa" type="range" min="120" max="150" step="0.001" value="137.508">
+<label>Density <output id="od">1.0×</output></label><input id="pd" type="range" min="0.4" max="1.6" step="0.1" value="1">
+<label>Bloom <output id="ob">1.0×</output></label><input id="pb" type="range" min="0" max="1.6" step="0.05" value="1">
+<label>Wind <output id="ow">1.0×</output></label><input id="pw" type="range" min="0" max="2.5" step="0.05" value="1">
+<small>137.508° is the golden angle used by phyllotaxis. Drift away from it and the packing opens into visible spokes. Bloom and wind are scaled by the EEG signal.</small></div>
+<aside id="atlas" class="panel"><div class="k">Research &amp; Mapping Atlas</div>
+<h2>Branch A · Material <em>documented / literature-derived</em></h2>
+<table><tr><th>Oil</th><th>Organ</th><th>Extraction</th><th>Note</th><th>Drops</th></tr>
+<tr><td>Rose (<i>Rosa</i> sp.)</td><td>flower</td><td>steam distillation</td><td>Base</td><td>5 (50%)</td></tr>
+<tr><td>Tangerine (<i>Citrus reticulata</i>)</td><td>peel</td><td>cold expression</td><td>Top</td><td>3 (30%)</td></tr>
+<tr><td>Lavender (<i>Lavandula</i> sp.)</td><td>flower</td><td>steam distillation</td><td>Heart</td><td>2 (20%)</td></tr></table>
+<p>Drop counts are recipe metadata, not measured airborne chemical concentrations.</p>
+<h2>Branch B · Perceptual <em>reported</em></h2><p>Participant-reported intensity, pleasantness, familiarity and spatial association — collected separately; not inferred from EEG.</p>
+<h2>EEG signal layer <em>measured</em></h2>
+<p class="mono">norm = clamp((val − min) / (max − min), 0, 1)</p>
+<p>Min/max over valid rows of the 138-row, 1 Hz recording (Student_A_Dania_2026-11-19_14-49-21). Attention, meditation, calm and arousal are time-linked electrical-signal summaries — not mind-reading and not a clinical diagnostic.</p>
+<h2>Input → space</h2>
+<table><tr><th>Time</th><th>Phase</th><th>Signal</th><th>Space</th></tr>
+<tr><td>0–7.3</td><td>BASELINE</td><td>Att 68.9→45.7</td><td>Plaza, mist</td></tr>
+<tr><td>7.3–15.5</td><td>EXPOSURE</td><td>Att peak 98.1 @13s</td><td>Solar Atrium: beams, facets</td></tr>
+<tr><td>15.5–21.8</td><td>REMOVED</td><td>Att 22.2</td><td>Beams retract to dusk</td></tr>
+<tr><td>21.8–47.3</td><td>EXP+REM</td><td>Calm 48.9, Med 57.1</td><td>Wind Pavilion canopies, ripples</td></tr>
+<tr><td>47.3–136</td><td>EXP×3+after</td><td>Med 81.8 @116s, Calm 53.8 @130s</td><td>Rose Sanctuary ribs</td></tr></table>
+<h2>Biomimetic rules <em>design logic</em></h2><p><b>Tangerine</b>: Vogel phyllotaxis (angle 137.508°) of faceted shards on a dome, echoing peel oil glands; pulses with attention.</p><p><b>Lavender</b>: floret whorls on tapering spikes, swaying in a wind scaled by calm.</p><p><b>Rose</b>: a golden-angle spiral of petals whose opening angle grows from core to rim; blooms with meditation.</p><h2>Scale 1:70</h2><p>Authoring in real metres, root scaled 1/70. Eye 1.60 m → 0.02286 units; figure 1.70 m → 0.02429 units. Pinch index = walk · pinky = turn right · ring = turn left · hand ≤ 0.16 m from head = inhale.</p></aside>
+<div id="intro"><div class="card"><div class="k">İstanbul Bilgi University · Experimental Workshop</div><h1>From Scent to Signal to Space</h1>
+<p>A first-person journey at 1:70 through a 136-second EEG recording: baseline emptiness, citrus top note, lavender heart, rose base. Use Space (or bring a hand to your face in VR) to inhale at any moment.</p>
+<div class="row"><button id="begin" class="pri">Begin Cycle (02:16)</button><button id="free">Free Explore</button></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+// ---- eeg-data ----
+// EEG recording: Student_A_Dania_2026-11-19_14-49-21.csv  (138 rows, 1 Hz, elapsed_s 0..137)
+// Row = [elapsed_s, signal_flag, valid, attention, meditation, calm, arousal]  (values exactly as recorded)
+// The CSV has no phase column: phases below come from the researcher's annotated timestamps.
+const EEG_ROWS = [
+  [0,"good",1,68.9,13.9,40.2,57.6],
+  [1,"good",1,71.2,23.3,47.6,51.0],
+  [2,"good",1,79.5,36.6,44.0,52.7],
+  [3,"good",1,64.9,35.5,46.7,51.0],
+  [4,"good",1,43.8,33.1,40.5,58.0],
+  [5,"good",1,41.1,22.8,38.0,61.1],
+  [6,"good",1,41.1,11.2,43.0,56.1],
+  [7,"good",1,45.7,12.7,43.8,53.4],
+  [8,"good",1,46.8,5.4,44.3,56.1],
+  [9,"good",1,53.6,21.2,44.3,52.8],
+  [10,"good",1,66.6,35.9,42.4,53.5],
+  [11,"good",1,77.5,39.9,41.9,54.5],
+  [12,"good",1,94.5,52.6,40.7,56.6],
+  [13,"good",1,98.1,43.8,39.2,59.3],
+  [14,"good",1,81.1,34.7,40.6,56.9],
+  [15,"good",1,75.3,27.2,40.2,57.2],
+  [16,"good",1,50.5,19.9,44.1,55.1],
+  [17,"good",1,26.8,18.2,44.5,54.9],
+  [18,"good",1,27.8,6.7,44.9,54.7],
+  [19,"good",1,22.2,12.9,43.4,53.5],
+  [20,"good",1,29.6,9.6,44.1,55.1],
+  [21,"good",1,47.3,11.3,39.3,59.1],
+  [22,"good",1,63.8,26.0,42.9,53.9],
+  [23,"good",1,66.6,11.9,39.9,59.0],
+  [24,"good",1,67.2,29.8,46.1,50.1],
+  [25,"good",1,57.9,34.1,48.9,50.2],
+  [26,"good",1,53.2,28.0,43.5,54.6],
+  [27,"good",1,51.9,39.9,45.3,51.2],
+  [28,"good",1,52.6,39.4,44.8,51.6],
+  [29,"good",1,54.8,47.9,44.8,52.9],
+  [30,"good",1,69.0,56.9,39.8,56.6],
+  [31,"good",1,77.4,57.1,40.9,55.7],
+  [32,"good",1,76.6,47.9,48.7,50.4],
+  [33,"good",1,84.2,53.5,45.1,51.2],
+  [34,"good",1,68.5,42.3,46.3,52.9],
+  [35,"good",1,50.7,34.0,46.0,53.2],
+  [36,"good",1,43.5,21.6,48.0,53.5],
+  [37,"good",1,40.0,7.4,46.7,53.0],
+  [38,"good",1,37.7,5.7,43.5,55.5],
+  [39,"good",1,44.9,5.9,45.4,53.8],
+  [40,"good",1,51.0,5.9,43.2,56.9],
+  [41,"good",1,55.1,10.7,43.5,55.4],
+  [42,"good",1,58.7,21.1,38.5,57.8],
+  [43,"good",1,51.0,29.4,46.0,51.8],
+  [44,"good",1,40.2,30.3,46.4,53.2],
+  [45,"good",1,40.9,34.3,43.1,54.1],
+  [46,"good",1,51.7,35.9,39.9,55.6],
+  [47,"good",1,64.8,28.6,41.4,56.6],
+  [48,"good",1,85.8,46.6,43.3,53.5],
+  [49,"good",1,89.7,54.2,46.9,48.9],
+  [50,"good",1,82.9,46.1,41.6,55.6],
+  [51,"good",1,73.8,38.8,43.8,56.6],
+  [52,"good",1,49.0,24.5,46.3,54.0],
+  [53,"good",1,28.2,18.3,47.1,50.3],
+  [54,"good",1,21.4,16.7,45.8,52.0],
+  [55,"good",1,26.5,28.4,42.5,55.5],
+  [56,"good",1,42.9,39.3,44.4,53.0],
+  [57,"good",1,59.9,30.3,43.3,55.7],
+  [58,"good",1,65.7,23.9,47.5,51.6],
+  [59,"good",0,67.1,22.4,48.5,50.6],
+  [60,"good",1,56.8,22.0,48.9,49.4],
+  [61,"good",1,56.5,37.1,45.8,50.9],
+  [62,"good",1,68.2,52.0,43.3,53.1],
+  [63,"good",1,59.9,31.3,43.9,56.5],
+  [64,"good",1,52.4,25.1,46.0,53.3],
+  [65,"good",1,32.1,21.7,48.2,49.0],
+  [66,"good",1,22.7,27.5,47.6,48.4],
+  [67,"good",1,20.1,39.3,45.6,52.9],
+  [68,"good",1,27.3,51.4,45.5,51.6],
+  [69,"good",1,32.4,45.5,49.1,49.2],
+  [70,"good",1,33.4,36.6,46.0,51.4],
+  [71,"good",1,30.0,36.0,46.4,52.3],
+  [72,"good",1,24.6,38.2,47.8,49.4],
+  [73,"good",1,28.3,39.0,46.3,51.2],
+  [74,"good",1,29.1,39.1,46.0,51.6],
+  [75,"good",1,29.4,39.1,45.9,51.7],
+  [76,"good",1,29.4,39.1,45.9,51.7],
+  [77,"good",1,29.4,39.1,45.9,51.7],
+  [78,"good",1,29.4,39.1,45.9,51.7],
+  [79,"good",1,29.4,39.1,45.9,51.7],
+  [80,"good",1,29.4,39.1,45.9,51.7],
+  [81,"good",1,29.4,39.1,45.9,51.7],
+  [82,"good",1,29.4,39.1,45.9,51.7],
+  [83,"good",1,29.4,39.1,45.9,51.7],
+  [84,"good",1,29.4,39.1,45.9,51.7],
+  [85,"good",1,29.4,39.1,45.9,51.7],
+  [86,"good",1,29.4,39.1,45.9,51.7],
+  [87,"good",1,29.4,39.1,45.9,51.7],
+  [88,"good",1,29.4,39.1,45.9,51.7],
+  [89,"good",1,29.4,39.1,45.9,51.7],
+  [90,"good",1,29.4,39.1,45.9,51.7],
+  [91,"good",1,29.4,39.1,45.9,51.7],
+  [92,"good",1,29.4,39.1,45.9,51.7],
+  [93,"good",1,29.4,39.1,45.9,51.7],
+  [94,"good",1,29.4,39.1,45.9,51.7],
+  [95,"good",1,29.4,39.1,45.9,51.7],
+  [96,"good",1,29.4,39.1,45.9,51.7],
+  [97,"good",1,29.4,39.1,45.9,51.7],
+  [98,"good",1,29.4,39.1,45.9,51.7],
+  [99,"good",1,29.4,39.1,45.9,51.7],
+  [100,"poor",0,29.4,39.1,45.9,51.7],
+  [101,"poor",0,29.4,39.1,45.9,51.7],
+  [102,"poor",0,29.4,39.1,45.9,51.7],
+  [103,"good",1,21.8,13.4,42.9,54.6],
+  [104,"good",1,19.2,4.6,42.2,55.8],
+  [105,"good",1,18.2,1.1,46.0,51.5],
+  [106,"good",1,68.8,8.0,39.6,57.0],
+  [107,"good",1,71.7,3.2,47.6,53.3],
+  [108,"good",1,86.9,12.3,40.2,56.9],
+  [109,"good",1,88.7,25.3,45.1,52.0],
+  [110,"good",1,75.7,48.9,46.5,49.7],
+  [111,"good",1,88.9,75.9,45.6,51.3],
+  [112,"good",1,75.7,76.9,49.0,49.2],
+  [113,"good",1,70.4,78.7,44.8,52.0],
+  [114,"good",1,68.3,73.8,44.5,52.1],
+  [115,"good",1,64.9,74.2,46.9,50.0],
+  [116,"good",1,68.4,81.8,48.4,49.0],
+  [117,"good",1,63.6,52.6,50.4,51.4],
+  [118,"good",1,65.1,41.9,50.7,49.2],
+  [119,"good",1,63.9,45.1,52.3,44.1],
+  [120,"good",1,57.7,44.3,51.7,44.6],
+  [121,"good",1,72.3,70.1,46.5,49.7],
+  [122,"good",1,83.8,74.8,43.1,53.2],
+  [123,"good",1,94.2,63.5,42.6,54.1],
+  [124,"good",1,95.5,43.5,47.5,52.2],
+  [125,"good",1,89.6,28.4,47.6,51.2],
+  [126,"good",1,92.1,12.9,38.8,60.2],
+  [127,"good",1,85.9,3.1,46.2,52.5],
+  [128,"good",1,94.8,5.7,47.6,49.6],
+  [129,"good",1,98.7,6.1,47.6,50.8],
+  [130,"good",1,78.3,45.0,53.8,41.6],
+  [131,"good",1,68.3,45.0,48.9,48.5],
+  [132,"good",1,59.4,43.5,49.8,46.5],
+  [133,"good",1,48.0,43.5,51.5,47.0],
+  [134,"good",1,52.6,23.6,48.5,50.7],
+  [135,"good",1,52.2,9.1,48.0,54.4],
+  [136,"good",1,51.7,2.5,46.8,54.4],
+  [137,"good",1,56.7,0.9,45.5,52.0]
+];
+
+const DURATION = 136; // 02:16 cycle
+const RECIPE = { rose: 5, tangerine: 3, lavender: 2 }; // drops (recipe metadata, not measured concentration)
+
+// note: 0 = citrus top, 1 = lavender heart, 2 = rose base
+const PHASES = [
+  { id: 'baseline', t0: 0,     t1: 7.30,  state: 'BASELINE',                 name: 'Emptiness',                        space: 'Plaza',                    note: 0 },
+  { id: 'top',      t0: 7.30,  t1: 15.48, state: 'EXPOSURE',                 name: 'Citrus top note · Tangerine',      space: 'The Solar Atrium',         note: 0 },
+  { id: 'exhale',   t0: 15.48, t1: 21.80, state: 'REMOVED',                  name: 'Silence · Exhale',                 space: 'Dusk threshold',           note: 0 },
+  { id: 'heart',    t0: 21.80, t1: 47.25, state: 'EXPOSURE → REMOVED',       name: 'Lavender heart · hint of citrus',  space: 'Refreshing Wind Pavilion', note: 1 },
+  { id: 'base',     t0: 47.25, t1: 136.0, state: 'EXPOSURE ×3 → REMOVED',    name: 'Rose base note · Gül · aftereffect', space: 'Enveloping Rose Sanctuary', note: 2 }
+];
+const phaseAt = t => PHASES.find(p => t >= p.t0 && t < p.t1) || PHASES[PHASES.length - 1];
+
+function fmt(t) {
+  t = Math.max(0, t);
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return String(m).padStart(2, '0') + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+}
+
+// ---- normalization: norm = clamp((val - min) / (max - min), 0, 1), min/max over valid rows ----
+const KEYS = ['att', 'med', 'calm', 'aro'];
+const COL = { att: 3, med: 4, calm: 5, aro: 6 };
+const EEG_STATS = {};
+KEYS.forEach(k => {
+  const v = EEG_ROWS.filter(r => r[2] === 1).map(r => r[COL[k]]);
+  EEG_STATS[k] = { min: Math.min(...v), max: Math.max(...v) };
+});
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const norm = (k, v) => clamp01((v - EEG_STATS[k].min) / (EEG_STATS[k].max - EEG_STATS[k].min));
+
+// invalid rows (valid = 0) hold the previous valid value (or the next valid one at the start)
+const SER = {};
+KEYS.forEach(k => {
+  const a = EEG_ROWS.map(r => (r[2] === 1 ? r[COL[k]] : null));
+  let last = a.find(x => x !== null);
+  SER[k] = a.map(x => (x === null ? last : (last = x)));
+});
+
+function sample(t) {
+  const n = EEG_ROWS.length - 1;
+  t = Math.min(n, Math.max(0, t));
+  const i = Math.floor(t), j = Math.min(n, i + 1), f = t - i;
+  const raw = {}, nn = {};
+  KEYS.forEach(k => { raw[k] = SER[k][i] + (SER[k][j] - SER[k][i]) * f; nn[k] = norm(k, raw[k]); });
+  const row = EEG_ROWS[Math.round(t)];
+  return { raw, n: nn, flag: row[1], valid: row[2] === 1 };
+}
+const series = k => SER[k];
+
+// ---- sensory-cycle ----
+// The three 1:70 architectural spaces + EEG-driven morphing.
+// Authoring units inside `root` are REAL METRES; root.scale = 1/70 turns them into a 1:70 model (1 world unit = 1 m of model).
+
+const SCALE = 1 / 70;
+const EYE_REAL = 1.6, HUMAN_REAL = 1.7;
+const EYE_MODEL = EYE_REAL * SCALE; // 0.022857
+const PATH = [[0, 0], [7.3, -3], [15.48, -20], [21.8, -27], [47.25, -48], [100, -78], [136, -88]]; // [t s, z metres]
+
+const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const lerp = (a, b, f) => a + (b - a) * f;
+const rng = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const SKY = [[0, '#1b1e25'], [7.3, '#1b1e25'], [10.5, '#47301a'], [15.48, '#3a2a1c'], [21.8, '#191a2b'], [30, '#1c1a4c'], [47.25, '#241b46'], [60, '#3c0f2c'], [136, '#2b0b20']].map(k => [k[0], new THREE.Color(k[1])]);
+
+function pathZ(t) {
+  for (let i = 1; i < PATH.length; i++) if (t <= PATH[i][0]) { const a = PATH[i - 1], b = PATH[i]; return lerp(a[1], b[1], sm(a[0], b[0], t)); }
+  return PATH[PATH.length - 1][1];
+}
+
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function labelSprite(text, w, h) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d'); g.font = '600 30px ui-monospace,Menlo,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#f6f4f0'; g.fillText(text, 128, 32);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  s.scale.set(w, h, 1); return s;
+}
+
+function gridTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = '#8b93a3'; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+
+function makePoints(n, color, sizeM, tex, blend) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const m = new THREE.PointsMaterial({ color, size: sizeM, map: tex, transparent: true, depthWrite: false, opacity: 0, blending: blend || THREE.AdditiveBlending });
+  const p = new THREE.Points(geo, m); p.frustumCulled = false; p.visible = false;
+  p.userData = { n, vel: new Float32Array(n * 3), life: new Float32Array(n) };
+  return p;
+}
+
+class SensoryCycle {
+  constructor(scene) {
+    this.scene = scene; this.clock = 0; this.pulse = 0; this.pulseNote = 0; this.ringT = 9; this.showAll = false;
+    this.root = new THREE.Group(); this.root.scale.setScalar(SCALE); scene.add(this.root);
+    this.tex = glowTexture(); this.rand = rng(11); this.dummy = new THREE.Object3D(); this._c = new THREE.Color(); this._u = new THREE.Vector3();
+    this.hemi = new THREE.HemisphereLight(0xaab4c8, 0x201c28, 0.9); scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xffd9a0, 0.0); this.sun.position.set(0.3, 1, 0.4); scene.add(this.sun);
+    scene.background = new THREE.Color(0x1b1e25); scene.fog = new THREE.FogExp2(0x1b1e25, 1.6);
+    this.buildFloor(); this.buildMist(); this.buildHuman(); this.buildAtrium(); this.buildPavilion(); this.buildRose(); this.buildRing();
+  }
+
+  buildFloor() {
+    const tex = gridTexture(); tex.repeat.set(70, 70);
+    this.floor = new THREE.Mesh(new THREE.PlaneGeometry(140, 140).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, color: 0x2a2f3a }));
+    this.floor.position.set(0, 0, -45); this.root.add(this.floor);
+    const axis = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 120).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf6f4f0, transparent: true, opacity: 0.25 }));
+    axis.position.set(0, 0.02, -55); this.root.add(axis);
+    const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.18, 7, 0.18), new THREE.MeshBasicMaterial({ color: 0x8b93a3 }), 22);
+    for (let i = 0; i < 11; i++) for (let s = 0; s < 2; s++) {
+      this.dummy.position.set(s ? 7 : -7, 3.5, -4 - i * 9); this.dummy.updateMatrix(); posts.setMatrixAt(i * 2 + s, this.dummy.matrix);
+    }
+    this.root.add(posts);
+  }
+
+  buildMist() {
+    this.mist = makePoints(80, 0xb9c1d0, 16 * SCALE, this.tex, THREE.NormalBlending);
+    const p = this.mist.geometry.attributes.position;
+    for (let i = 0; i < 80; i++) p.setXYZ(i, (this.rand() - 0.5) * 90, 1 + this.rand() * 13, 6 - this.rand() * 106);
+    this.mist.material.size = 16; this.mist.visible = true; // size in metres, scaled with root
+    this.root.add(this.mist);
+  }
+
+  buildHuman() {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xf6f4f0 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, HUMAN_REAL - 0.44, 4, 10), mat); body.position.y = HUMAN_REAL / 2; g.add(body);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.46, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xc21879 })); ring.position.y = 0.03; g.add(ring);
+    const l1 = labelSprite('1.70 m  ·  1:70', 3.2, 0.8); l1.position.y = HUMAN_REAL + 0.7; g.add(l1);
+    g.position.set(2.4, 0, -3.2); this.root.add(g);
+    const bar = new THREE.Group(), line = new THREE.Mesh(new THREE.BoxGeometry(10, 0.06, 0.12), mat); bar.add(line);
+    const ticks = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 0.5, 0.06), mat, 11);
+    for (let i = 0; i <= 10; i++) { this.dummy.position.set(-5 + i, 0.25, 0); this.dummy.updateMatrix(); ticks.setMatrixAt(i, this.dummy.matrix); }
+    bar.add(ticks); const l2 = labelSprite('10 m', 2, 0.5); l2.position.set(0, 1.1, 0); bar.add(l2);
+    bar.position.set(-6, 0.03, -3.2); this.root.add(bar);
+  }
+
+  buildAtrium() {
+    const g = this.atrium = new THREE.Group(); g.position.set(0, 0, -22); this.root.add(g);
+    const geo = new THREE.CylinderGeometry(0.5, 2.6, 36, 16, 1, true).translate(0, -18, 0);
+    this.beams = [];
+    for (let i = 0; i < 7; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      const a = (i / 7) * 6.283, r = 3 + (i % 3) * 3.2;
+      m.position.set(Math.cos(a) * r, 34, Math.sin(a) * r); m.rotation.set(Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18); m.visible = false;
+      g.add(m); this.beams.push(m);
+    }
+    this.NS = 26; this.shardData = [];
+    this.shards = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x3a2200 }), this.NS);
+    for (let i = 0; i < this.NS; i++) {
+      const a = this.rand() * 6.283, r = 5 + this.rand() * 9;
+      this.shardData.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, h: 3 + this.rand() * 11, w: 0.5 + this.rand() * 1.3, d: this.rand() * 0.5, ry: this.rand() * 3 });
+      this.shards.setColorAt(i, this._c.setHSL(0.09 + this.rand() * 0.04, 0.9, 0.5 + this.rand() * 0.2));
+    }
+    g.add(this.shards);
+    this.plate = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.4, 0.3, 8), new THREE.MeshLambertMaterial({ color: 0xffb347, emissive: 0x6a3a00 }));
+    this.plate.position.y = 0.15; g.add(this.plate);
+    this.sparks = makePoints(220, 0xffb347, 0.45, this.tex); this.root.add(this.sparks);
+  }
+
+  buildPavilion() {
+    const g = this.pav = new THREE.Group(); g.position.set(0, 0, -48); this.root.add(g);
+    const defs = [[-6, 8, 0, 0x6a4cff], [6, 10, -4, 0x8a5cff], [0, 9, 6, 0x4b3cc4], [0, 11.5, -9, 0x7a68ff]];
+    this.canopies = defs.map((d, k) => {
+      const geo = new THREE.PlaneGeometry(20, 20, 28, 28).rotateX(-Math.PI / 2);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: d[3], transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+      m.position.set(d[0], d[1], d[2]); m.userData = { base: geo.attributes.position.array.slice(), y: d[1], k }; m.visible = false; g.add(m); return m;
+    });
+    this.cols = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.2, 1, 8), new THREE.MeshLambertMaterial({ color: 0x8f86ff, emissive: 0x20184a }), 8);
+    g.add(this.cols);
+    this.ripples = [];
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xa99bff, transparent: true, opacity: 0, depthWrite: false }));
+      m.position.y = 0.05; m.visible = false; g.add(m); this.ripples.push(m);
+    }
+    this.citrus = makePoints(60, 0xffc04a, 0.3, this.tex); this.root.add(this.citrus);
+  }
+
+  buildRose() {
+    const g = this.rose = new THREE.Group(); g.position.set(0, 0, -82); this.root.add(g);
+    this.NR = 30; this.ribData = [];
+    this.ribs = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.016, 6, 24, Math.PI), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 }), this.NR);
+    for (let i = 0; i < this.NR; i++) {
+      const inner = i >= 20, n = inner ? 10 : 20, k = inner ? i - 20 : i;
+      this.ribData.push({ yaw: (k / n) * Math.PI + (inner ? Math.PI / n : 0), r: (inner ? 7 : 12) + 5 * Math.sin(k * 1.7), h: (inner ? 7 : 11) + 4 * Math.cos(k * 1.3), d: i / this.NR * 0.35 });
+      this.ribs.setColorAt(i, this._c.setHSL(0.93 + 0.04 * Math.sin(i), 0.85, 0.28 + 0.25 * (i / this.NR)));
+    }
+    g.add(this.ribs);
+    this.rfloor = new THREE.Mesh(new THREE.CircleGeometry(18, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xc21879, transparent: true, opacity: 0, depthWrite: false }));
+    this.rfloor.position.y = 0.04; g.add(this.rfloor);
+    this.petals = makePoints(120, 0xff5fa8, 0.28, this.tex); this.root.add(this.petals);
+  }
+
+  buildRing() {
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.ring.visible = false; this.root.add(this.ring);
+  }
+
+  // inhale response: note 0 citrus / 1 lavender / 2 rose
+  inhale(note) { this.pulse = 1; this.pulseNote = note; this.ringT = 0; }
+
+  tickParticles(P, dt, ux, uz, amount, speed, jitter, mode) {
+    const d = P.userData, pos = P.geometry.attributes.position.array;
+    P.visible = amount > 0.01; P.material.opacity = Math.min(1, amount);
+    if (!P.visible) return;
+    for (let i = 0; i < d.n; i++) {
+      const j = i * 3; d.life[i] -= dt;
+      if (d.life[i] <= 0) {
+        const a = this.rand() * 6.283, r = 0.8 + this.rand() * 6;
+        pos[j] = ux + Math.cos(a) * r; pos[j + 2] = uz + Math.sin(a) * r;
+        if (mode === 'up') { pos[j + 1] = 0.2 + this.rand() * 2; d.vel[j] = -Math.sin(a) * 1.5; d.vel[j + 1] = 2 + this.rand() * 4; d.vel[j + 2] = Math.cos(a) * 1.5; }
+        else if (mode === 'drift') { pos[j + 1] = 1 + this.rand() * 5; d.vel[j] = (this.rand() - 0.5) * 1.2; d.vel[j + 1] = 0.3 + this.rand() * 0.6; d.vel[j + 2] = (this.rand() - 0.5) * 1.2; }
+        else { pos[j + 1] = 9 + this.rand() * 4; d.vel[j] = (this.rand() - 0.5) * 0.6; d.vel[j + 1] = -(0.4 + this.rand() * 0.7); d.vel[j + 2] = (this.rand() - 0.5) * 0.6; }
+        d.life[i] = 1.5 + this.rand() * 3;
+      }
+      pos[j] += (d.vel[j] + (this.rand() - 0.5) * jitter) * speed * dt;
+      pos[j + 1] += d.vel[j + 1] * speed * dt;
+      pos[j + 2] += (d.vel[j + 2] + (this.rand() - 0.5) * jitter) * speed * dt;
+    }
+    P.geometry.attributes.position.needsUpdate = true;
+  }
+
+  // t: seconds · e: smoothed normalised EEG {att,med,calm,aro} · ctx: {userPos (world), fog (base density), free}
+  update(t, e, dt, ctx) {
+    this.clock += dt; const T = this.clock;
+    this.pulse *= Math.exp(-dt / 2.2); this.ringT += dt;
+    let A = sm(7.3, 10.5, t) * (1 - 0.88 * sm(15.48, 21.8, t));
+    let P = sm(21.8, 30, t) * (1 - 0.5 * sm(47.25, 70, t));
+    let R = sm(47.25, 72, t);
+    if (this.showAll) A = P = R = 1;
+    const pa = this.pulse * 0.75;
+    if (this.pulseNote === 0) A = Math.min(1, A + pa); else if (this.pulseNote === 1) P = Math.min(1, P + pa); else R = Math.min(1, R + pa);
+    const ux = ctx.userPos.x / SCALE, uz = ctx.userPos.z / SCALE;
+
+    // sky / fog / lights
+    let c0 = SKY[0], c1 = SKY[0], f = 0;
+    for (let i = 1; i < SKY.length; i++) if (t <= SKY[i][0]) { c0 = SKY[i - 1]; c1 = SKY[i]; f = sm(c0[0], c1[0], t); break; } else { c0 = c1 = SKY[i]; }
+    this._c.copy(c0[1]).lerp(c1[1], f); if (this.showAll) this._c.set(0x1b1722);
+    this.scene.background.copy(this._c); this.scene.fog.color.copy(this._c);
+    this.scene.fog.density = ctx.fog * (1 - 0.4 * sm(10, 60, t));
+    this.floor.material.color.copy(this._c).multiplyScalar(2.6).addScalar(0.04);
+    this.hemi.intensity = 0.7 + 0.5 * e.aro * 0.5 + this.pulse * 0.6;
+    this.sun.intensity = A * (0.5 + 0.5 * e.att) * 1.2;
+    this.mist.material.opacity = 0.1 * (1 - 0.5 * sm(10, 60, t));
+    const mp = this.mist.geometry.attributes.position.array;
+    for (let i = 0; i < 80; i++) { mp[i * 3] += dt * 0.5; if (mp[i * 3] > 45) mp[i * 3] = -45; }
+    this.mist.geometry.attributes.position.needsUpdate = true;
+
+    // ---- Solar Atrium (attention) ----
+    const bo = 0.05 + 0.3 * A * (0.5 + 0.5 * e.att);
+    this.beams.forEach((b, i) => {
+      b.visible = A > 0.01; b.scale.y = Math.max(0.001, A * (0.55 + 0.45 * e.att) * (0.9 + 0.1 * Math.sin(T * 3 + i)));
+      b.material.opacity = bo;
+    });
+    this.shards.visible = A > 0.01;
+    this.shardData.forEach((s, i) => {
+      const grow = sm(s.d, s.d + 0.5, A), h = s.h * grow * (0.6 + 0.4 * e.att) + 0.001;
+      this.dummy.position.set(s.x, h * 0.9, s.z); this.dummy.rotation.set(0, s.ry + T * 0.1, 0); this.dummy.scale.set(s.w, h, s.w);
+      this.dummy.updateMatrix(); this.shards.setMatrixAt(i, this.dummy.matrix);
+    });
+    this.shards.instanceMatrix.needsUpdate = true; this.shards.material.emissive.setRGB(0.25 * A, 0.14 * A, 0);
+    this.plate.visible = A > 0.01; this.plate.scale.set(A, 1, A); this.plate.material.emissive.setRGB(0.4 * A * (0.5 + 0.5 * e.att), 0.22 * A, 0);
+    this.tickParticles(this.sparks, dt, ux, uz, A * 1.0, 0.7 + 1.6 * e.att, 1 + 3 * e.aro, 'up');
+
+    // ---- Refreshing Wind Pavilion (calm / meditation) ----
+    const amp = (0.6 + 2.6 * (0.4 * e.med + 0.6 * e.calm)) * P;
+    this.canopies.forEach(m => {
+      m.visible = P > 0.01; if (!m.visible) return;
+      const pos = m.geometry.attributes.position.array, b = m.userData.base, k = m.userData.k;
+      for (let i = 0; i < pos.length; i += 3) pos[i + 1] = amp * Math.sin(b[i] * 0.35 + T * 1.1 + k) * Math.cos(b[i + 2] * 0.3 + T * 0.8 + k * 2);
+      m.geometry.attributes.position.needsUpdate = true;
+      m.scale.setScalar(0.35 + 0.65 * P); m.position.y = m.userData.y * (0.7 + 0.3 * P);
+      m.material.opacity = 0.05 + 0.32 * P * (0.7 + 0.3 * e.calm);
+    });
+    this.cols.visible = P > 0.01;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 6.283, h = Math.max(0.01, 9 * P);
+      this.dummy.position.set(Math.cos(a) * 12, h / 2, Math.sin(a) * 12); this.dummy.rotation.set(0, 0, 0); this.dummy.scale.set(1, h, 1);
+      this.dummy.updateMatrix(); this.cols.setMatrixAt(i, this.dummy.matrix);
+    }
+    this.cols.instanceMatrix.needsUpdate = true;
+    const rs = 0.1 + 0.25 * e.calm;
+    this.ripples.forEach((m, i) => {
+      const ph = (T * rs + i / 6) % 1; m.visible = P > 0.01; m.scale.setScalar(1 + ph * 22);
+      m.material.opacity = P * (1 - ph) * 0.55;
+    });
+    this.tickParticles(this.citrus, dt, ux, uz, P * (1 - sm(40, 60, t)) * 0.8, 0.5, 0.6, 'drift');
+
+    // ---- Enveloping Rose Sanctuary (meditation) ----
+    const bloom = 0.7 + 0.3 * e.med;
+    this.ribs.visible = R > 0.01;
+    this.ribData.forEach((r, i) => {
+      const grow = sm(r.d, r.d + 0.65, R), br = 1 + 0.04 * Math.sin(T * 0.9 + i * 0.5) * (0.4 + e.med), s = grow * bloom * br + 0.001;
+      this.dummy.position.set(0, 0, 0); this.dummy.rotation.set(0, r.yaw, 0); this.dummy.scale.set(r.r * s, r.h * s, r.r * s);
+      this.dummy.updateMatrix(); this.ribs.setMatrixAt(i, this.dummy.matrix);
+    });
+    this.ribs.instanceMatrix.needsUpdate = true;
+    this.rfloor.visible = R > 0.01; this.rfloor.material.opacity = 0.5 * R * (0.7 + 0.3 * e.med); this.rfloor.scale.setScalar(0.4 + 0.6 * R);
+    this.tickParticles(this.petals, dt, ux, uz, R * 0.8, 0.45 + 0.4 * e.med, 0.4, 'fall');
+
+    // ---- inhale ring at the user's feet ----
+    const col = [0xffc04a, 0xa99bff, 0xff5fa8][this.pulseNote];
+    this.ring.visible = this.ringT < 2; this.ring.position.set(ux, 0.06, uz); this.ring.scale.setScalar(0.5 + this.ringT * 9);
+    this.ring.material.color.set(col); this.ring.material.opacity = Math.max(0, 1 - this.ringT / 2) * 0.8;
+  }
+}
+
+// ---- gestures ----
+// Shared gesture engine: used by native XRHand joints (Quest 3) and by MediaPipe landmarks (desktop webcam).
+// A hand = { id, pts:{wrist,midMcp,thumbTip,indexTip,ringTip,pinkyTip}, head:{x,y,z}|null } in ONE consistent unit space.
+// Pinch distances are divided by hand size (wrist -> middle MCP), so they work at any camera/headset distance.
+const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+const GCFG = { pinchOn: 0.30, pinchOff: 0.50, faceOn: 0.16, faceOff: 0.20 }; // ratios / metres (hysteresis)
+
+class GestureEngine {
+  constructor(cfg) { this.cfg = Object.assign({}, GCFG, cfg); this.s = new Map(); }
+
+  reset() { this.s.clear(); }
+
+  update(hands) {
+    const c = this.cfg, seen = new Set();
+    const out = { forward: false, turnLeft: false, turnRight: false, inhale: false, states: {} };
+    for (const h of hands) {
+      seen.add(h.id);
+      const st = this.s.get(h.id) || { pinch: null, face: false };
+      this.s.set(h.id, st);
+      const p = h.pts, size = D(p.wrist, p.midMcp) || 1e-6;
+      const r = { index: D(p.thumbTip, p.indexTip) / size, ring: D(p.thumbTip, p.ringTip) / size, pinky: D(p.thumbTip, p.pinkyTip) / size };
+      if (st.pinch && r[st.pinch] < c.pinchOff) { /* keep latched pinch */ } else {
+        st.pinch = null;
+        let best = 'index';
+        if (r.ring < r[best]) best = 'ring';
+        if (r.pinky < r[best]) best = 'pinky';
+        if (r[best] < c.pinchOn) st.pinch = best;
+      }
+      if (h.head) {
+        const near = Math.min(D(h.head, p.wrist), D(h.head, p.midMcp), D(h.head, p.indexTip), D(h.head, p.thumbTip));
+        st.face = st.face ? near < c.faceOff : near <= c.faceOn;
+      } else st.face = false;
+      if (st.pinch === 'index') out.forward = true;
+      if (st.pinch === 'pinky') out.turnRight = true;
+      if (st.pinch === 'ring') out.turnLeft = true;
+      if (st.face) out.inhale = true;
+      out.states[h.id] = { pinch: st.pinch, face: st.face };
+    }
+    for (const id of [...this.s.keys()]) if (!seen.has(id)) this.s.delete(id); // lost tracking = immediate stop
+    return out;
+  }
+}
+
+// ---- locomotion ----
+// Shared locomotion: moves/rotates the DOLLY (rig). Never writes the XR camera pose.
+
+const Y = new THREE.Vector3(0, 1, 0);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+class Locomotion {
+  constructor(dolly, camera, dom) {
+    this.dolly = dolly; this.camera = camera;
+    this.speed = 0.02; this.turnRate = Math.PI / 3; this.pitch = 0; this.baseY = 0;
+    this.keys = new Set(); this.drag = null;
+    this._v = new THREE.Vector3(); this._r = new THREE.Vector3(); this._p = new THREE.Vector3();
+    addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; this.keys.add(e.code); });
+    addEventListener('keyup', e => this.keys.delete(e.code));
+    addEventListener('blur', () => this.keys.clear());
+    dom.style.touchAction = 'none';
+    dom.addEventListener('pointerdown', e => { this.drag = { x: e.clientX, y: e.clientY }; this.moved = false; dom.setPointerCapture(e.pointerId); });
+    dom.addEventListener('pointermove', e => {
+      if (!this.drag || this.xr) return;
+      const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
+      this.drag = { x: e.clientX, y: e.clientY };
+      this.rotate(-dx * 0.0035); this.pitch = clamp(this.pitch - dy * 0.0035, -1.45, 1.45);
+    });
+    const up = () => { this.drag = null; };
+    dom.addEventListener('pointerup', up); dom.addEventListener('pointercancel', up);
+  }
+
+  // keyboard contribution: forward/strafe in [-1,1], turn > 0 = left
+  get kb() {
+    const k = c => (this.keys.has(c) ? 1 : 0);
+    return {
+      forward: k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown'),
+      strafe: k('KeyD') - k('KeyA'),
+      turn: k('ArrowLeft') - k('ArrowRight'),
+      space: this.keys.has('Space')
+    };
+  }
+
+  // rotate around world Y through the head position (keeps the user in place)
+  rotate(a) {
+    this.camera.updateWorldMatrix(true, false);
+    this._p.setFromMatrixPosition(this.camera.matrixWorld);
+    const d = this.dolly.position, dx = d.x - this._p.x, dz = d.z - this._p.z, c = Math.cos(a), s = Math.sin(a);
+    d.x = this._p.x + dx * c + dz * s; d.z = this._p.z - dx * s + dz * c;
+    this.dolly.rotation.y += a;
+  }
+
+  update(dt, inp, xr) {
+    this.xr = xr;
+    if (inp.turn) this.rotate(inp.turn * this.turnRate * dt);
+    if (inp.forward || inp.strafe) {
+      this.camera.updateWorldMatrix(true, false);
+      this.camera.getWorldDirection(this._v); this._v.y = 0;
+      if (this._v.lengthSq() < 1e-6) this._v.set(0, 0, -1).applyAxisAngle(Y, this.dolly.rotation.y);
+      this._v.normalize();
+      this._r.set(-this._v.z, 0, this._v.x);
+      this.dolly.position.addScaledVector(this._v, inp.forward * this.speed * dt).addScaledVector(this._r, inp.strafe * this.speed * dt);
+    }
+    this.dolly.position.y = this.baseY;
+    if (!xr) this.camera.rotation.x = this.pitch; // XR pose is driven by the headset: never touched
+  }
+
+  reset(pitch) {
+    this.dolly.position.set(0, this.baseY, 0); this.dolly.rotation.set(0, 0, 0); this.pitch = pitch || 0;
+  }
+}
+
+// ---- hand-tracking ----
+// Quest 3 native hand tracking (XRHand joints). Never runs MediaPipe inside VR.
+
+const TIPS = ['thumb-tip', 'index-finger-tip', 'middle-finger-tip', 'ring-finger-tip', 'pinky-finger-tip'];
+
+class XRHands {
+  constructor(renderer, dolly, camera) {
+    this.camera = camera;
+    this.hands = [0, 1].map(i => { const h = renderer.xr.getHand(i); dolly.add(h); return h; });
+    const geo = new THREE.SphereGeometry(0.008, 8, 6);
+    this.mats = [0, 1].map(() => new THREE.MeshBasicMaterial({ color: 0xf6f4f0 }));
+    this.markers = this.hands.map((_, i) => TIPS.map(() => { const m = new THREE.Mesh(geo, this.mats[i]); m.visible = false; dolly.add(m); return m; }));
+  }
+
+  // returns hand descriptors for GestureEngine (physical metres, rig-local space; same space as camera.position)
+  sample() {
+    const out = [];
+    this.hands.forEach((h, i) => {
+      const j = h.joints || {};
+      const need = ['wrist', 'middle-finger-metacarpal', 'thumb-tip', 'index-finger-tip', 'ring-finger-tip', 'pinky-finger-tip'];
+      const ok = need.every(n => j[n] && j[n].visible);
+      TIPS.forEach((n, k) => { const m = this.markers[i][k]; m.visible = !!(j[n] && j[n].visible); if (m.visible) m.position.copy(j[n].position); });
+      if (!ok) return;
+      out.push({
+        id: 'xr' + i, head: this.camera.position,
+        pts: { wrist: j['wrist'].position, midMcp: j['middle-finger-metacarpal'].position, thumbTip: j['thumb-tip'].position,
+               indexTip: j['index-finger-tip'].position, ringTip: j['ring-finger-tip'].position, pinkyTip: j['pinky-finger-tip'].position }
+      });
+    });
+    return out;
+  }
+
+  colorize(states) {
+    [0, 1].forEach(i => { const s = states['xr' + i]; this.mats[i].color.set(s && (s.pinch || s.face) ? 0xc21879 : 0xf6f4f0); });
+  }
+
+  setVisible(v) { this.markers.forEach(a => a.forEach(m => { if (!v) m.visible = false; })); }
+}
+
+// ---- desktop-hands ----
+// Desktop webcam hand tracking (MediaPipe Hand Landmarker) with skeleton overlay. Pinch gestures only.
+const VER = '0.10.18';
+const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + VER;
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const CONN = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+
+class DesktopHands {
+  constructor(video, canvas) {
+    this.video = video; this.canvas = canvas; this.ctx = canvas.getContext('2d');
+    this.lm = null; this.stream = null; this.running = false; this.last = []; this.lastT = -1;
+  }
+
+  async start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Camera API unavailable (HTTPS or localhost required).');
+    if (!this.lm) {
+      const mod = await import(BASE + '/vision_bundle.mjs');
+      const fs = await mod.FilesetResolver.forVisionTasks(BASE + '/wasm');
+      const mk = d => mod.HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2 });
+      try { this.lm = await mk('GPU'); } catch (e) { this.lm = await mk('CPU'); }
+    }
+    this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+    this.video.srcObject = this.stream; await this.video.play();
+    this.canvas.width = this.video.videoWidth || 640; this.canvas.height = this.video.videoHeight || 480;
+    this.running = true;
+  }
+
+  stop() {
+    this.running = false;
+    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+    this.stream = null; this.video.srcObject = null; this.last = [];
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+
+  sample() {
+    if (!this.running || this.video.readyState < 2) return [];
+    if (this.video.currentTime !== this.lastT) {
+      this.lastT = this.video.currentTime;
+      const res = this.lm.detectForVideo(this.video, performance.now());
+      this.last = res.landmarks || [];
+      this.draw();
+    }
+    const w = this.canvas.width, h = this.canvas.height;
+    return this.last.map((lm, i) => {
+      const P = k => ({ x: lm[k].x * w, y: lm[k].y * h, z: lm[k].z * w });
+      return { id: 'cam' + i, head: null, pts: { wrist: P(0), midMcp: P(9), thumbTip: P(4), indexTip: P(8), ringTip: P(16), pinkyTip: P(20) } };
+    });
+  }
+
+  draw() {
+    const c = this.ctx, w = this.canvas.width, h = this.canvas.height;
+    c.clearRect(0, 0, w, h); c.lineWidth = 2; c.strokeStyle = '#f6f4f0'; c.fillStyle = '#c21879';
+    for (const lm of this.last) {
+      c.beginPath();
+      CONN.forEach(([a, b]) => { c.moveTo(lm[a].x * w, lm[a].y * h); c.lineTo(lm[b].x * w, lm[b].y * h); });
+      c.stroke();
+      lm.forEach((p, k) => { c.beginPath(); c.arc(p.x * w, p.y * h, [4, 8, 16, 20].includes(k) ? 5 : 3, 0, 6.2832); c.fill(); });
+    }
+  }
+}
+
+// ---- xr-manager ----
+// Meta Quest 3 immersive-vr session handling (local-floor + hand-tracking with fallbacks).
+class XRManager {
+  constructor({ renderer, camera, button, onStart, onEnd }) {
+    Object.assign(this, { renderer, camera, button, onStart, onEnd });
+    this.session = null; this.mode = 'local-floor';
+    button.addEventListener('click', () => (this.session ? this.session.end() : this.enter()));
+  }
+
+  get presenting() { return this.renderer.xr.isPresenting; }
+
+  async init() {
+    const b = this.button;
+    if (!navigator.xr) { b.textContent = 'VR unavailable'; b.disabled = true; b.title = 'WebXR needs a Quest browser and HTTPS.'; return; }
+    try {
+      const ok = await navigator.xr.isSessionSupported('immersive-vr');
+      b.textContent = ok ? 'Enter VR' : 'VR not supported'; b.disabled = !ok;
+    } catch (e) { b.textContent = 'VR unavailable'; b.disabled = true; }
+  }
+
+  async enter() {
+    const tries = [
+      { ref: 'local-floor', init: { requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'bounded-floor'] } },
+      { ref: 'local-floor', init: { optionalFeatures: ['local-floor', 'hand-tracking'] } },
+      { ref: 'local', init: { optionalFeatures: ['hand-tracking'] } }
+    ];
+    let lastErr = null;
+    for (const t of tries) {
+      try {
+        this.renderer.xr.setReferenceSpaceType(t.ref);
+        const s = await navigator.xr.requestSession('immersive-vr', t.init);
+        this.mode = t.ref;
+        this.camera.near = 0.05; this.camera.far = 500; this.camera.updateProjectionMatrix();
+        s.addEventListener('end', () => { this.session = null; this.button.textContent = 'Enter VR'; this.onEnd && this.onEnd(); });
+        await this.renderer.xr.setSession(s);
+        this.session = s; this.button.textContent = 'Exit VR';
+        this.onStart && this.onStart(this.mode);
+        return;
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('Could not start the VR session.');
+  }
+}
+
+class Tensile {
+  constructor(scene, bio) {
+    this.bio = bio; this.T = 0; this.root = new THREE.Group(); this.root.scale.setScalar(SCALE); scene.add(this.root);
+    this.S = [[-14, 0xffb347], [-38, 0x8a63d2], [-72, 0xd6247f]].map(([z, c]) => {
+      const g = new THREE.PlaneGeometry(28, 28, 30, 30); g.rotateX(-Math.PI / 2);
+      const wf = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity: 0.5, depthWrite: false }));
+      const fl = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(540), 3));
+      const pt = new THREE.Points(pg, new THREE.PointsMaterial({ color: c, size: 0.7 * SCALE, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+      [wf, fl, pt].forEach(m => { m.position.set(0, 0, z); m.frustumCulled = false; this.root.add(m); });
+      return { g, wf, fl, pt };
+    });
+  }
+  update(t, e, dt, all, pulse) {
+    const T = (this.T += dt), p = this.bio.p, G = p.angle * Math.PI / 180;
+    const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    let A = sm(7.3, 10.5, t) * (1 - 0.88 * sm(15.48, 21.8, t)), P = sm(21.8, 30, t) * (1 - 0.5 * sm(47.25, 70, t)), R = sm(47.25, 72, t);
+    if (this.obs) { A = 0.25 + 0.75 * e.att; P = 0.25 + 0.75 * e.calm; R = 0.25 + 0.75 * e.med; } else if (all) A = P = R = 1;
+    const bl = p.bloom * (0.35 + 0.65 * e.med) * (0.3 + 0.7 * R) + pulse * 0.2;
+    const hf = [
+      (x, z) => Math.max(0, 1 - Math.hypot(x, z) / 13) * 10 * A * (1 + 0.12 * Math.sin(T * 3 - Math.hypot(x, z) * 0.6) * e.att),
+      (x, z) => 6 + 0.03 * (x * x - z * z) * P * (1 + 0.15 * p.wind * Math.sin(T * 1.2 + x * 0.25) * (0.4 + e.calm)),
+      (x, z) => 14 - 10 * bl * Math.exp(-(x * x + z * z) / 50) + 0.015 * (x * x + z * z) * 0.2
+    ], vis = [A, P, R];
+    this.S.forEach((s, k) => {
+      const v = vis[k], on = v > 0.01; s.wf.visible = s.fl.visible = s.pt.visible = on; if (!on) return;
+      s.wf.material.opacity = 0.45 * v; s.fl.material.opacity = 0.08 * v; s.pt.material.opacity = Math.min(1, 0.9 * v + pulse * 0.3);
+      const a = s.g.attributes.position.array, f = hf[k];
+      for (let i = 0; i < a.length; i += 3) a[i + 1] = f(a[i], a[i + 2]);
+      s.g.attributes.position.needsUpdate = true;
+      const q = s.pt.geometry.attributes.position.array;
+      for (let n = 0; n < 180; n++) { const r = 0.75 * Math.sqrt(n) + 0.3, th = n * G, x = r * Math.cos(th), z = r * Math.sin(th); q[n * 3] = x; q[n * 3 + 1] = f(x, z) + 0.15; q[n * 3 + 2] = z; }
+      s.pt.geometry.attributes.position.needsUpdate = true;
+    });
+  }
+}
+class Bio {
+  constructor(scene) {
+    this.p = { angle: 137.508, density: 1, bloom: 1, wind: 1 }; this.T = 0; this.g = [];
+    this.root = new THREE.Group(); this.root.scale.setScalar(SCALE); scene.add(this.root);
+    this.d = new THREE.Object3D(); this.col = new THREE.Color(); this.build();
+  }
+  inst(geo, mat, n) { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.root.add(m); this.g.push(m); return m; }
+  build() {
+    this.g.forEach(m => { this.root.remove(m); m.geometry.dispose(); m.material.dispose(); }); this.g = [];
+    const G = this.p.angle * Math.PI / 180, k = this.p.density, fr = x => x - Math.floor(x);
+    // Citrus: peel oil-gland dome (Vogel phyllotaxis on a hemisphere)
+    this.CZ = -14; this.nC = Math.round(260 * k); this.cb = [];
+    const cg = new THREE.OctahedronGeometry(0.6, 0); cg.scale(1, 1, 0.35);
+    this.cit = this.inst(cg, new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff9020, emissiveIntensity: 0.9, transparent: true, opacity: 0.85, flatShading: true }), this.nC);
+    for (let i = 0; i < this.nC; i++) { const y = 1 - (i + 0.5) / this.nC * 0.9, r = Math.sqrt(1 - y * y), th = i * G; this.cb.push([13 * r * Math.cos(th), 13 * y, 13 * r * Math.sin(th), 0.8 + 0.9 * i / this.nC]); }
+    // Lavender: florets in whorls along tapering spikes
+    this.nP = Math.round(30 * k); this.nF = 34; this.pl = []; this.fl = [];
+    for (let j = 0; j < this.nP; j++) this.pl.push({ x: (j % 2 ? 1 : -1) * (4.5 + 3 * fr(j * 0.618)), z: -27 - j / this.nP * 24, H: 5 + 2 * fr(j * 0.381) });
+    for (let i = 0; i < this.nF; i++) { const u = (i + 0.5) / this.nF, a = i * G, r = 0.08 + 0.5 * Math.sqrt(1 - u); this.fl.push([r * Math.cos(a), 0.45 + 0.55 * u, r * Math.sin(a)]); }
+    const sg = new THREE.CylinderGeometry(0.05, 0.08, 1, 5);
+    this.stem = this.inst(sg, new THREE.MeshStandardMaterial({ color: 0x4d6b4a }), this.nP);
+    const fg = new THREE.SphereGeometry(0.24, 6, 4); fg.scale(1, 1.7, 1);
+    this.flo = this.inst(fg, new THREE.MeshStandardMaterial({ color: 0x8a63d2, emissive: 0x4b2f9c, emissiveIntensity: 0.7, transparent: true, opacity: 0.9 }), this.nP * this.nF);
+    // Rose: golden-angle petal spiral, opening angle grows toward the rim
+    this.nR = Math.round(140 * k);
+    const pg = new THREE.PlaneGeometry(2.2, 3, 6, 1); pg.translate(0, 1.5, 0);
+    const pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, 0.35 * pp.getX(i) * pp.getX(i));
+    pg.computeVertexNormals();
+    this.rose = this.inst(pg, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x5a0720, emissiveIntensity: 0.8, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }), this.nR);
+    for (let i = 0; i < this.nR; i++) this.rose.setColorAt(i, this.col.set(0x7a0a2e).lerp(new THREE.Color(0xd6247f), i / this.nR));
+    this.rose.instanceColor.needsUpdate = true;
+  }
+  update(t, e, dt, all, pulse) {
+    this.T += dt; this.g.forEach(m => m.visible = false); return;
+    const T = this.T, d = this.d, p = this.p, G = p.angle * Math.PI / 180;
+    const sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+    let A = sm(7.3, 10.5, t) * (1 - 0.88 * sm(15.48, 21.8, t)), P = sm(21.8, 30, t) * (1 - 0.5 * sm(47.25, 70, t)), R = sm(47.25, 72, t);
+    if (all) A = P = R = 1;
+    this.cit.visible = A > 0.01; this.stem.visible = this.flo.visible = P > 0.01; this.rose.visible = R > 0.01;
+    if (this.cit.visible) {
+      for (let i = 0; i < this.nC; i++) {
+        const b = this.cb[i], s = b[3] * A * (0.55 + 0.45 * e.att) * (1 + 0.3 * Math.sin(T * 4 - i * 0.15) * e.att + pulse * 0.5);
+        d.position.set(b[0], b[1], b[2] + this.CZ); d.scale.setScalar(s); d.lookAt(0, 0, this.CZ); d.updateMatrix(); this.cit.setMatrixAt(i, d.matrix);
+      }
+      this.cit.instanceMatrix.needsUpdate = true;
+    }
+    if (this.stem.visible) {
+      const w = p.wind * (0.04 + 0.1 * e.calm);
+      for (let j = 0; j < this.nP; j++) {
+        const pl = this.pl[j], sx = w * Math.sin(T * 1.3 + j), sz = w * Math.cos(T * 1.1 + j * 1.7), g = P * (1 + 0.15 * pulse);
+        d.rotation.set(0, 0, 0); d.position.set(pl.x + sx * pl.H * 0.5, pl.H * 0.5 * g, pl.z); d.scale.set(1, pl.H * g, 1); d.updateMatrix(); this.stem.setMatrixAt(j, d.matrix);
+        for (let i = 0; i < this.nF; i++) {
+          const f = this.fl[i], y = f[1] * pl.H * g;
+          d.position.set(pl.x + f[0] + sx * y, y, pl.z + f[2] + sz * y); d.scale.setScalar(P * (0.8 + 0.4 * e.calm)); d.updateMatrix(); this.flo.setMatrixAt(j * this.nF + i, d.matrix);
+        }
+      }
+      this.stem.instanceMatrix.needsUpdate = this.flo.instanceMatrix.needsUpdate = true;
+    }
+    if (this.rose.visible) {
+      const bl = p.bloom * (0.35 + 0.65 * e.med) * (0.4 + 0.6 * R) + pulse * 0.2; d.rotation.order = 'YXZ';
+      for (let i = 0; i < this.nR; i++) {
+        const u = i / this.nR, r = 0.9 * Math.sqrt(i) * (0.6 + 0.4 * bl), th = i * G, psi = 0.12 + (0.2 + 1.1 * u) * bl, s = (0.7 + 1.3 * u) * R;
+        d.position.set(r * Math.sin(th), 15 - 0.03 * r * r, -72 + r * Math.cos(th)); d.rotation.set(Math.PI - psi, th, 0); d.scale.set(s, s * 1.3, s); d.updateMatrix(); this.rose.setMatrixAt(i, d.matrix);
+      }
+      this.rose.instanceMatrix.needsUpdate = true;
+    }
+    d.rotation.order = 'XYZ';
+  }
+}
+const $ = id => document.getElementById(id);
+const errBox = $('err');
+const showErr = m => { errBox.style.display = 'block'; errBox.textContent += m + '\n'; };
+addEventListener('error', e => showErr('Error: ' + e.message));
+addEventListener('unhandledrejection', e => showErr('Error: ' + (e.reason && e.reason.message || e.reason)));
+
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.xr.enabled = true;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, 1, 0.002, 60);
+const dolly = new THREE.Group(); dolly.add(camera); scene.add(dolly);
+camera.position.y = EYE_MODEL;
+const cycle = new SensoryCycle(scene);
+const bio = new Bio(scene);
+const tens = new Tensile(scene, bio);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.35;
+$('parBtn').onclick = () => $('par').classList.toggle('open');
+[['pa', 'angle', 'oa', '°', 3, 1], ['pd', 'density', 'od', '×', 1, 1], ['pb', 'bloom', 'ob', '×', 1, 0], ['pw', 'wind', 'ow', '×', 1, 0]].forEach(([id, key, out, u, dp, rb]) => {
+  const el = $(id); el.addEventListener('input', () => { bio.p[key] = +el.value; $(out).textContent = (+el.value).toFixed(dp) + u; if (!rb) return; });
+  if (rb) el.addEventListener('change', () => bio.build());
+});
+const loco = new Locomotion(dolly, camera, canvas);
+const gest = new GestureEngine();
+const xrHands = new XRHands(renderer, dolly, camera);
+const desk = new DesktopHands($('cam').querySelector('video'), $('cam').querySelector('canvas'));
+
+let t = 0, playing = false, tPrev = 0, inXR = false, lastInh = false, active = false;
+let observe = true, az = 0.6, el = 0.85, rad = 1.5, orb = false;
+const OT = new THREE.Vector3(0, 0.07, -43 * SCALE);
+const grid = new THREE.GridHelper(2.2, 44, 0x6a717e, 0x353a44); grid.position.set(0, 0, -43 * SCALE); scene.add(grid);
+canvas.addEventListener('pointerdown', () => orb = true); addEventListener('pointerup', () => orb = false);
+canvas.addEventListener('pointermove', e => { if (orb && observe && !inXR) { az -= e.movementX * 0.006; el = Math.min(1.5, Math.max(0.15, el + e.movementY * 0.006)); } });
+canvas.addEventListener('wheel', e => { rad = Math.min(3, Math.max(0.5, rad * (1 + e.deltaY * 0.001))); }, { passive: true });
+function orbitCam(dt) {
+  loco.xr = true; if (!orb) az += dt * 0.05;
+  camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); dolly.rotation.set(0, 0, 0);
+  dolly.position.set(OT.x + rad * Math.cos(el) * Math.sin(az), OT.y + rad * Math.sin(el), OT.z + rad * Math.cos(el) * Math.cos(az));
+  dolly.updateMatrixWorld(true); camera.lookAt(OT);
+}
+$('viewBtn').onclick = () => {
+  observe = !observe; $('viewBtn').textContent = observe ? 'Walk' : 'Observe';
+  if (!observe) { camera.rotation.set(0, 0, 0); camera.position.set(0, EYE_MODEL, 0); loco.reset(0); dolly.position.z = pathZ(t) * SCALE; }
+};
+const flash = $('flash');
+function doInhale() {
+  cycle.inhale(phaseAt(t).note); flash.style.opacity = 1; setTimeout(() => flash.style.opacity = 0, 700);
+}
+function setT(v) {
+  v = Math.min(DURATION, Math.max(0, v));
+  dolly.position.z += (pathZ(v) - pathZ(t)) * SCALE; t = v;
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+$('begin').onclick = () => { $('intro').style.display = 'none'; loco.reset(0); t = 0; dolly.position.z = 0; playing = true; active = true; cycle.showAll = false; };
+$('free').onclick = () => { $('intro').style.display = 'none'; playing = true; active = false; cycle.showAll = true; };
+$('play').onclick = () => { playing = !playing; if (playing) { active = true; cycle.showAll = false; } };
+$('scrub').oninput = e => { active = true; cycle.showAll = false; setT(+e.target.value); };
+$('reset').onclick = () => { loco.reset(0); dolly.position.z = pathZ(t) * SCALE; };
+$('atlasBtn').onclick = () => $('atlas').classList.toggle('open');
+$('camOn').onclick = async () => {
+  try { $('camOn').disabled = true; await desk.start(); $('cam').style.display = 'block'; $('camOff').disabled = false; }
+  catch (e) { $('camOn').disabled = false; showErr('Camera: ' + e.message); }
+};
+$('camOff').onclick = () => { desk.stop(); $('cam').style.display = 'none'; $('camOff').disabled = true; $('camOn').disabled = false; };
+
+const xrm = new XRManager({ renderer, camera, button: $('vr'),
+  onStart: () => { inXR = true; desk.stop(); $('cam').style.display = 'none'; camera.position.y = 0; loco.baseY = 0; $('top').style.display = $('bot').style.display = 'none'; $('par').classList.remove('open'); },
+  onEnd: () => { inXR = false; camera.position.set(0, EYE_MODEL, 0); xrHands.setVisible(false); $('top').style.display = $('bot').style.display = ''; } });
+xrm.init().catch(e => showErr(e.message));
+$('vr').addEventListener('click', () => { if (!xrm.session) $('vr').dataset.e = ''; });
+const origEnter = xrm.enter.bind(xrm); xrm.enter = () => origEnter().catch(e => showErr('VR: ' + e.message));
+
+const bars = [0, 1, 2, 3].map(i => $('b' + i)), K = ['att', 'med', 'calm', 'aro'];
+let ph = null, uiT = 0;
+const tmp = new THREE.Vector3();
+let last = performance.now();
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (playing) { const nt = t + dt; if (nt >= DURATION) { setT(DURATION); playing = false; } else setT(nt); }
+  const hands = inXR ? xrHands.sample() : desk.sample();
+  const g = gest.update(hands); if (inXR) xrHands.colorize(g.states);
+  const kb = loco.kb;
+  const inp = { forward: Math.max(-1, Math.min(1, kb.forward + (g.forward ? 1 : 0))), strafe: kb.strafe, turn: kb.turn - (g.turnLeft ? 1 : 0) * -1 + (g.turnRight ? -1 : 0) };
+  inp.turn = kb.turn + (g.turnLeft ? 1 : 0) - (g.turnRight ? 1 : 0);
+  if (observe && !inXR) orbitCam(dt); else loco.update(dt, inp, inXR);
+  cycle.root.visible = !observe || inXR; grid.visible = observe && !inXR; tens.obs = observe; renderer.toneMappingExposure = observe ? 0.85 : 0.35;
+  const inh = g.inhale || kb.space; if (inh && !lastInh) doInhale(); lastInh = inh;
+  camera.getWorldPosition(tmp);
+  const s = sample(t);
+  cycle.update(t, s.n, dt, { userPos: tmp, fog: observe ? 0.25 : 1.6 });
+  bio.update(t, s.n, dt, cycle.showAll, cycle.pulse);
+  tens.update(t, s.n, dt, cycle.showAll, cycle.pulse);
+  renderer.render(scene, camera);
+  if ((uiT += dt) > 0.08) {
+    uiT = 0; const p = phaseAt(t);
+    $('time').textContent = fmt(t) + ' / 02:16';
+    if (!active) { $('pname').textContent = 'Free Explore'; $('pspace').textContent = 'all three spaces visible'; }
+    else { $('pname').textContent = p.state + ' — ' + p.name; $('pspace').textContent = p.space; }
+    K.forEach((k, i) => bars[i].style.width = (s.n[k] * 100).toFixed(0) + '%');
+    $('eeg').textContent = 'A' + s.raw.att.toFixed(0) + ' M' + s.raw.med.toFixed(0) + ' C' + s.raw.calm.toFixed(0);
+    if (document.activeElement !== $('scrub')) $('scrub').value = t;
+    $('play').textContent = playing ? 'Pause' : 'Play';
+  }
+});
+
+</script></body></html>
